@@ -24,7 +24,10 @@ export async function GET() {
       }, { status: 401 });
     }
 
-    const simulations = await client.getAllSimulations();
+    const simulations = await client.getAllSimulations({
+      includeDetails: false,
+      forceRefresh: true,
+    });
 
     return NextResponse.json({
       configured: true,

@@ -75,11 +75,11 @@ export default function DashboardPage() {
   // Tabs: EXPLORER, USERS, ERRORS, SCENARIOS
   const [activeTab, setActiveTab] = useState<'EXPLORER' | 'USERS' | 'ERRORS' | 'SCENARIOS'>('EXPLORER');
 
-  const fetchSimulations = async () => {
+  const fetchSimulations = async (forceRefresh = false) => {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/simulations');
+      const res = await fetch(forceRefresh ? '/api/simulations?refresh=true' : '/api/simulations');
       const data = await res.json();
       if (!res.ok || !data.success) {
         throw new Error(data.error || 'Error al conectar con Simtryx');
@@ -93,7 +93,7 @@ export default function DashboardPage() {
   };
 
   useEffect(() => {
-    fetchSimulations();
+    fetchSimulations(false);
   }, []);
 
   // Helper de duración en segundos
@@ -439,7 +439,7 @@ export default function DashboardPage() {
             </button>
 
             <button
-              onClick={fetchSimulations}
+              onClick={() => fetchSimulations(true)}
               disabled={loading}
               className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors disabled:opacity-50"
               title="Recargar datos de Simtryx"
